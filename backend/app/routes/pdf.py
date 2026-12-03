@@ -11,6 +11,7 @@ router = APIRouter()
 UPLOAD_DIR = os.getenv("UPLOAD_DIR", "./uploads")
 MAX_FILE_SIZE_MB = int(os.getenv("MAX_FILE_SIZE_MB", "20"))
 MAX_FILE_SIZE = MAX_FILE_SIZE_MB * 1024 * 1024
+PDF_MAGIC_BYTES = b"%PDF-"
 
 
 def extract_text_from_pdf(file_path: str) -> str:
@@ -33,6 +34,12 @@ async def upload_pdf(file: UploadFile = File(...)):
         raise HTTPException(
             status_code=400,
             detail=f"File too large. Maximum size is {MAX_FILE_SIZE_MB}MB",
+        )
+
+    if not content[: len(PDF_MAGIC_BYTES)] == PDF_MAGIC_BYTES:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid PDF file: content must start with the %PDF- header",
         )
 
     doc_id = str(uuid.uuid4())
