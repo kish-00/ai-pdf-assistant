@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react'
 import { useDropzone } from 'react-dropzone'
 import { Upload, FileUp, Loader2 } from 'lucide-react'
-import { uploadPdf } from '../services/api'
+import { uploadDocument } from '../services/api'
 
 export function UploadZone({ onUploadComplete }) {
   const [uploading, setUploading] = useState(false)
@@ -16,7 +16,7 @@ export function UploadZone({ onUploadComplete }) {
       setError(null)
 
       try {
-        const result = await uploadPdf(file)
+        const result = await uploadDocument(file)
         onUploadComplete(result)
       } catch (err) {
         setError(err.message)
