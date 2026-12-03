@@ -48,20 +48,23 @@ class VectorStoreService:
     _stores: dict[str, FAISS] = {}
     _raw_texts: dict[str, str] = {}
 
-    def __new__(cls):
+    def __new__(cls, *args, **kwargs):
         if cls._instance is None:
             cls._instance = super().__new__(cls)
         return cls._instance
 
-    def __init__(self):
+    def __init__(self, embeddings: Optional[LocalEmbeddings] = None):
         if not hasattr(self, "_initialized"):
-            self._embeddings = LocalEmbeddings()
+            self._embeddings = embeddings if embeddings is not None else LocalEmbeddings()
             self._text_splitter = RecursiveCharacterTextSplitter(
                 chunk_size=1000,
                 chunk_overlap=200,
                 separators=["\n\n", "\n", ". ", " ", ""],
             )
             self._api_token = os.getenv("HUGGINGFACEHUB_API_TOKEN")
+            self._upload_dir = os.getenv("UPLOAD_DIR", "./uploads")
+            os.makedirs(self._upload_dir, exist_ok=True)
+            self._load_persisted_stores()
             self._initialized = True
 
     def _call_llm(self, prompt: str, max_tokens: int = 512) -> str:
@@ -79,6 +82,54 @@ class VectorStoreService:
             temperature=0,
         )
         return response.choices[0].message.content
+
+    def _load_persisted_stores(self) -> None:
+        """Read FAISS indexes written by a previous run so a restart keeps documents.
+
+        Each document is persisted as ``{doc_id}.faiss`` (the index, written via
+        faiss.write_index), ``{doc_id}.pkl`` (the docstore holding the chunk
+        metadata) and ``{doc_id}.txt`` (raw text used for summaries), all inside
+        UPLOAD_DIR alongside the uploaded PDF itself.
+        """
+        if not os.path.isdir(self._upload_dir):
+            return
+
+        for filename in sorted(os.listdir(self._upload_dir)):
+            if not filename.endswith(".faiss"):
+                continue
+
+            doc_id = filename[: -len(".faiss")]
+            try:
+                # read_index restores the .faiss index and the .pkl docstore
+                # (chunk metadata) written by _persist_document.
+                try:
+                    self._stores[doc_id] = FAISS.load_local(
+                        self._upload_dir,
+                        self._embeddings,
+                        doc_id,
+                        allow_dangerous_deserialization=True,
+                    )
+                except TypeError:
+                    # langchain-community < 0.0.24 has no such keyword.
+                    self._stores[doc_id] = FAISS.load_local(
+                        self._upload_dir, self._embeddings, doc_id
+                    )
+                text_path = os.path.join(self._upload_dir, f"{doc_id}.txt")
+                if os.path.exists(text_path):
+                    with open(text_path, encoding="utf-8") as f:
+                        self._raw_texts[doc_id] = f.read()
+            except Exception:
+                # A partially written or unreadable index must not block startup.
+                self._stores.pop(doc_id, None)
+                self._raw_texts.pop(doc_id, None)
+
+    def _persist_document(self, doc_id: str, text: str) -> None:
+        # save_local writes the index with faiss.write_index and pickles the
+        # docstore (chunk metadata) next to it, both keyed by doc_id.
+        self._stores[doc_id].save_local(self._upload_dir, index_name=doc_id)
+        text_path = os.path.join(self._upload_dir, f"{doc_id}.txt")
+        with open(text_path, "w", encoding="utf-8") as f:
+            f.write(text)
 
     def index_document(self, doc_id: str, text: str) -> None:
         chunks = self._text_splitter.split_text(text)
@@ -101,6 +152,7 @@ class VectorStoreService:
         vectorstore = FAISS.from_documents(documents, self._embeddings)
         self._stores[doc_id] = vectorstore
         self._raw_texts[doc_id] = text
+        self._persist_document(doc_id, text)
 
     def query_document(self, doc_id: str, question: str) -> Optional[dict]:
         if doc_id not in self._stores:
@@ -154,3 +206,7 @@ class VectorStoreService:
     def remove_document(self, doc_id: str) -> None:
         self._stores.pop(doc_id, None)
         self._raw_texts.pop(doc_id, None)
+        for suffix in (".faiss", ".pkl", ".txt"):
+            path = os.path.join(self._upload_dir, f"{doc_id}{suffix}")
+            if os.path.exists(path):
+                os.remove(path)

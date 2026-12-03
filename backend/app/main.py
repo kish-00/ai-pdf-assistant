@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.routes import pdf, chat
+from app.services.vector_store import VectorStoreService
 
 load_dotenv()
 
@@ -13,6 +14,8 @@ load_dotenv()
 @asynccontextmanager
 async def lifespan(application: FastAPI):
     os.makedirs(os.getenv("UPLOAD_DIR", "./uploads"), exist_ok=True)
+    # Load FAISS indexes persisted by previous runs so uploads survive restarts.
+    VectorStoreService()
     yield
 
 
