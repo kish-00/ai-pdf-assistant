@@ -7,8 +7,10 @@ from langchain_community.vectorstores import FAISS
 from langchain_community.docstore.document import Document
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 
-QA_PROMPT_TEMPLATE = """Use the following pieces of context from the PDF document to answer the user's question.
-If you don't know the answer based on the context, say "I couldn't find that information in the document."
+QA_PROMPT_TEMPLATE = """Use the following pieces of context from the PDF document to answer
+the user's question.
+If you don't know the answer based on the context, say
+"I couldn't find that information in the document."
 Always cite which page(s) the information comes from.
 
 Context:
@@ -129,7 +131,10 @@ class VectorStoreService:
             }
         except Exception as e:
             return {
-                "answer": f"Sorry, I encountered an error while processing your question: {str(e)}. Please try again.",
+                "answer": (
+                    f"Sorry, I encountered an error while processing your question: {e}. "
+                    "Please try again."
+                ),
                 "sources": [],
             }
 

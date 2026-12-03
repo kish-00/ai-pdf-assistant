@@ -106,7 +106,7 @@ export function ChatPanel({ docId, docName, messages, addMessage }) {
             <MessageSquare size={32} />
             <p>Ask a question about this PDF</p>
             <p className="chat-empty-hint">
-              Try: "What is this document about?" or "Summarize the key findings"
+              Try: &quot;What is this document about?&quot; or &quot;Summarize the key findings&quot;
             </p>
           </div>
         )}

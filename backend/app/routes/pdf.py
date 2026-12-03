@@ -1,8 +1,7 @@
 import os
 import uuid
-from typing import Optional
 
-from fastapi import APIRouter, File, UploadFile, HTTPException, Form
+from fastapi import APIRouter, File, UploadFile, HTTPException
 from PyPDF2 import PdfReader
 
 from app.services.vector_store import VectorStoreService
