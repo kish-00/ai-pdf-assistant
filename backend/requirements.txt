@@ -9,3 +9,10 @@ python-dotenv==1.0.0
 aiofiles==23.2.1
 fastembed>=0.5.0
 openai>=1.0.0
+
+# Test tooling (also used by CI)
+pytest>=8.0
+# httpx <0.28 keeps fastapi.testclient.TestClient compatible with the pinned
+# fastapi/starlette versions; newer httpx dropped the `app` shortcut argument.
+httpx>=0.24,<0.28
+ruff>=0.5

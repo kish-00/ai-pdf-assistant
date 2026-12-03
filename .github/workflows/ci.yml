@@ -29,7 +29,21 @@ jobs:
       - name: Install ruff
         run: pip install ruff
       - name: Ruff check (line-length 100)
-        run: ruff check app
+        run: ruff check app tests
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        working-directory: backend
+        run: pip install -r requirements.txt
+      - name: Run backend tests
+        working-directory: backend
+        run: python -m pytest
 
   frontend:
     runs-on: ubuntu-latest

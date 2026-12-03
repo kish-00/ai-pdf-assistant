@@ -1,0 +1,109 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 1503 >>
+stream
+BT
+/F1 12 Tf
+72 720 Td
+(Photosynthesis is the process used by plants, algae and some bacteria to) Tj
+0 -16 Td
+(convert light energy into chemical energy stored in glucose. It happens in) Tj
+0 -16 Td
+(the chloroplasts of plant cells and has two main stages: the light-dependent) Tj
+0 -16 Td
+(reactions and the Calvin cycle. During the light-dependent reactions,) Tj
+0 -16 Td
+(chlorophyll absorbs photons and uses the energy to split water molecules,) Tj
+0 -16 Td
+(releasing oxygen as a by-product and storing energy in ATP and NADPH.) Tj
+0 -16 Td
+(The Calvin cycle then uses that energy to fix carbon dioxide into sugar.) Tj
+0 -16 Td
+(Overall, six molecules of carbon dioxide and six of water yield one molecule) Tj
+0 -16 Td
+(of glucose and six molecules of oxygen. This process is the foundation of) Tj
+0 -16 Td
+(most food chains on Earth because it captures the energy that ultimately) Tj
+0 -16 Td
+(feeds nearly every ecosystem, and it also produces the oxygen that humans) Tj
+0 -16 Td
+(and other animals breathe. Without photosynthesis, complex life as we know) Tj
+0 -16 Td
+(it could not exist on this planet, which is why scientists study it both to) Tj
+0 -16 Td
+(understand biology and to develop artificial systems that mimic it for) Tj
+0 -16 Td
+(clean fuel production. Additional filler text ensures this page is long) Tj
+0 -16 Td
+(enough to span more than a single text chunk when the document is indexed,) Tj
+0 -16 Td
+(so the chunking behaviour can be exercised by the test suite as well.) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 1252 >>
+stream
+BT
+/F1 12 Tf
+72 720 Td
+(Chlorophyll is the green pigment found in the chloroplasts of plants and) Tj
+0 -16 Td
+(algae that absorbs light, mostly in the blue and red parts of the spectrum,) Tj
+0 -16 Td
+(which is why plants appear green to our eyes. There are several types of) Tj
+0 -16 Td
+(chlorophyll; chlorophyll a and chlorophyll b are the most common in higher) Tj
+0 -16 Td
+(plants. Besides driving photosynthesis, chlorophyll also gives leaves their) Tj
+0 -16 Td
+(characteristic colour. When days grow shorter in autumn, chlorophyll breaks) Tj
+0 -16 Td
+(down and other pigments such as carotenoids become visible, producing the) Tj
+0 -16 Td
+(yellow and orange colours of fall foliage. This page also contains filler) Tj
+0 -16 Td
+(sentences to make the extracted text long enough to produce multiple chunks) Tj
+0 -16 Td
+(when the recursive character text splitter processes the document. The) Tj
+0 -16 Td
+(splitter uses paragraph and line breaks first, so each page tends to form) Tj
+0 -16 Td
+(its own group of chunks with the page marker kept at the beginning of the) Tj
+0 -16 Td
+(first chunk of each page. Tests use this fact to assert that metadata page) Tj
+0 -16 Td
+(numbers are recorded correctly for every chunk produced by the splitter.) Tj
+ET
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000317 00000 n 
+0000001872 00000 n 
+0000001998 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+3302
+%%EOF

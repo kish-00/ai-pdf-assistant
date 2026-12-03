@@ -6,3 +6,6 @@ target-version = "py311"
 # Pinned selection so lint results stay stable across ruff versions
 # (newer ruff releases ship a much broader default rule set).
 select = ["E4", "E7", "E9", "E501", "F"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
