@@ -1,5 +1,6 @@
 # AI-Powered PDF Assistant
 
+[![CI](https://github.com/kish-00/ai-pdf-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/kish-00/ai-pdf-assistant/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-005571?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)](https://react.dev)
