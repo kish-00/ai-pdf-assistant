@@ -32,7 +32,7 @@ flowchart LR
     User["👤 User"] --> UI["React Frontend<br/>(Vite + JSX)"]
     UI -->|HTTP /api| API["FastAPI Backend<br/>(Python 3.11)"]
     API -->|Extract text| PDF["PyPDF2"]
-    API -->|Split & embed| VS["FAISS Vector Store<br/>(In-Memory)"]
+    API -->|Split & embed| VS["FAISS Vector Store<br/>(Local persistence)"]
     API -->|Embeddings| HFE["HuggingFace Inference API<br/>all-MiniLM-L6-v2"]
     API -->|QA / Summarize| HFL["HuggingFace Inference API<br/>flan-t5-large"]
     VS -->|similarity_search| API
@@ -57,7 +57,7 @@ RecursiveCharacterTextSplitter chunks into 1000-token segments (200 overlap)
     ↓
 all-MiniLM-L6-v2 (HuggingFace) generates embeddings for each chunk
     ↓
-FAISS indexes embeddings for similarity search
+FAISS indexes embeddings for similarity search and persists each document's index
     ─────────────────────────────────────────────────────
 User Asks a Question
     ↓
@@ -76,7 +76,7 @@ Answer returned with page citations
 | Backend | FastAPI, Uvicorn | Async REST API |
 | Embeddings | HuggingFace `all-MiniLM-L6-v2` (Inference API) | Semantic text embeddings |
 | LLM | HuggingFace `google/flan-t5-large` (Inference API) | Question answering & summarization |
-| Vector DB | FAISS (in-memory) | Cosine similarity search |
+| Vector DB | FAISS (persisted locally) | Cosine similarity search |
 | PDF Processing | PyPDF2 | Text extraction from PDF files |
 | Containerization | Docker, Docker Compose, Nginx | Production-ready deployment |
 | Deploy (Backend) | Railway | Cloud hosting with auto-deploy |
@@ -90,10 +90,11 @@ Answer returned with page citations
 - Open-source: Models are publicly auditable and community-maintained
 - Trade-off: Response quality is slightly below GPT-3.5/4, but sufficient for document Q&A
 
-**Why FAISS (in-memory)?**
+**Why local FAISS persistence?**
 - Zero infrastructure: No need for a separate vector database service
 - Fast: Sub-millisecond search for document-scale collections
-- Trade-off: Indexes are ephemeral — lost on server restart. Acceptable for a demo/tool.
+- Restart-friendly: Each document's FAISS index, chunk metadata, and raw text are written to `UPLOAD_DIR` and reloaded on startup
+- Trade-off: The index is local to one backend instance/volume; a shared, distributed vector database would still be needed for multi-instance deployments
 
 ## Screenshots
 
@@ -125,14 +126,21 @@ docker compose up --build
 
 Open [http://localhost:3000](http://localhost:3000)
 
-### Option 2: Local Developmente venv/bin/activate  # Windows: venv\Scripts\activate
-pip install -r requirements.txt
+### Option 2: Local Development
 
-# Set environment variables
-cp .env.example .env
-# Edit .env and add your HUGGINGFACEHUB_API_TOKEN
-# Get one at https://huggingface.co/settings/tokens
+**Backend:**
 
+```bash
+# From the repository root
+python3.11 -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+python -m pip install -r backend/requirements.txt
+
+# Run the backend test suite
+python -m pytest backend/tests/
+
+# Start the API
+cd backend
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -145,6 +153,15 @@ npm run dev
 ```
 
 Open [http://localhost:5173](http://localhost:5173)
+
+Set environment variables:
+
+```bash
+# From the repository root
+cp .env.example .env
+# Edit .env and add your HUGGINGFACEHUB_API_TOKEN
+# Get one at https://huggingface.co/settings/tokens
+```
 
 ## API Endpoints
 
@@ -185,6 +202,8 @@ ai-pdf-assistant/
 │   │   └── services/
 │   │       └── vector_store.py  # FAISS indexing & LangChain QA
 │   ├── requirements.txt
+│   ├── pyproject.toml
+│   ├── tests/                # Backend pytest suite
 │   ├── Dockerfile
 │   └── .env.example
 ├── frontend/
@@ -218,7 +237,7 @@ ai-pdf-assistant/
 
 ## Future Enhancements
 
-- [ ] Persistent vector storage (ChromaDB/Pinecone) for documents across restarts
+- [ ] Scalable/shared vector storage (ChromaDB/Pinecone) for multi-instance deployments
 - [ ] Support for multiple file formats (DOCX, TXT, CSV)
 - [ ] Conversation memory for follow-up questions
 - [ ] Streaming responses via Server-Sent Events
