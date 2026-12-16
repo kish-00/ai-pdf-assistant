@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react'
 import { useDropzone } from 'react-dropzone'
 import { Upload, FileUp, Loader2 } from 'lucide-react'
-import { uploadDocument } from '../services/api'
+import { uploadDocument, validatePdfFile } from '../services/api'
 
 export function UploadZone({ onUploadComplete }) {
   const [uploading, setUploading] = useState(false)
@@ -16,6 +16,7 @@ export function UploadZone({ onUploadComplete }) {
       setError(null)
 
       try {
+        await validatePdfFile(file)
         const result = await uploadDocument(file)
         onUploadComplete(result)
       } catch (err) {
@@ -27,8 +28,13 @@ export function UploadZone({ onUploadComplete }) {
     [onUploadComplete]
   )
 
+  const onDropRejected = useCallback(() => {
+    setError('Not a valid PDF')
+  }, [])
+
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
+    onDropRejected,
     accept: { 'application/pdf': ['.pdf'] },
     maxFiles: 1,
     disabled: uploading,

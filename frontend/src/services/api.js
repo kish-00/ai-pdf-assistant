@@ -3,16 +3,67 @@ const API_BASE = import.meta.env.VITE_API_URL || '/api'
 // Increase timeout for HF API calls (can be slow)
 const TIMEOUT_MS = 120000 // 2 minutes
 
+const PDF_MAGIC_BYTES = [0x25, 0x50, 0x44, 0x46, 0x2d] // "%PDF-"
+
+function isPdfFilename(filename) {
+  return typeof filename === 'string' && filename.toLowerCase().endsWith('.pdf')
+}
+
+function readHeaderBytes(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(new Uint8Array(reader.result))
+    reader.onerror = () => reject(reader.error || new Error('Could not read PDF header'))
+    reader.readAsArrayBuffer(file.slice(0, PDF_MAGIC_BYTES.length))
+  })
+}
+
+async function startsWithPdfMagicBytes(file) {
+  const header = await readHeaderBytes(file)
+  return PDF_MAGIC_BYTES.every((byte, index) => header[index] === byte)
+}
+
+export async function validatePdfFile(file) {
+  if (!file || !isPdfFilename(file.name)) {
+    throw new Error('Not a valid PDF')
+  }
+
+  try {
+    if (!(await startsWithPdfMagicBytes(file))) {
+      throw new Error('Not a valid PDF')
+    }
+  } catch (err) {
+    if (err.message === 'Not a valid PDF') {
+      throw err
+    }
+    throw new Error('Not a valid PDF')
+  }
+
+  return true
+}
+
 async function handleResponse(response) {
   if (!response.ok) {
     const error = new Error(`API error: ${response.status} ${response.statusText}`)
     error.status = response.status
+
+    try {
+      const payload = await response.json()
+      if (typeof payload?.detail === 'string' && payload.detail) {
+        error.message = payload.detail
+      }
+    } catch {
+      // Preserve the status-based message when the response is not JSON.
+    }
+
     throw error
   }
   return response.json()
 }
 
 export async function uploadDocument(file) {
+  await validatePdfFile(file)
+
   const formData = new FormData()
   formData.append('file', file)
 
