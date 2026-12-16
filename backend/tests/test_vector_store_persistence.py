@@ -110,6 +110,12 @@ def test_remove_document_deletes_persisted_files(upload_dir):
     assert "doc-1" not in VectorStoreService._stores
 
 
+def test_query_unknown_document_returns_none(upload_dir):
+    service = VectorStoreService()
+
+    assert service.query_document("does-not-exist", QUESTION) is None
+
+
 def test_corrupt_index_file_is_skipped_on_startup(upload_dir):
     VectorStoreService().index_document("doc-1", DOC_TEXT)
     (upload_dir / "doc-1.faiss").write_bytes(b"not a faiss index")
